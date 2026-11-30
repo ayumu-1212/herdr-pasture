@@ -126,8 +126,6 @@ func (m Model) titleBar(width int) string {
 	return titleStyle.Render(plain) // too narrow to keep both parts
 }
 
-// truncate cuts s to at most width display cells, appending "…" when cut.
-// s must be unstyled.
 // rowLabel puts the branch in brackets before the title. A title that opens
 // with an emoji keeps it in front ("📋 [branch] fcs PDM"), so workspaces marked
 // with one stay easy to pick out down the list.
@@ -167,6 +165,8 @@ func isEmoji(r rune) bool {
 	return (r >= 0x1F000 && r <= 0x1FAFF) || (r >= 0x2600 && r <= 0x27BF) || (r >= 0x2B00 && r <= 0x2BFF)
 }
 
+// truncate cuts s to at most width display cells, appending "…" when cut.
+// s must be unstyled.
 func truncate(s string, width int) string {
 	if width <= 0 {
 		return ""
