@@ -130,3 +130,20 @@ func TestViewRendersAWorkspaceRow(t *testing.T) {
 		t.Fatalf("workspace icon missing: %q", out)
 	}
 }
+
+func TestRowLabelKeepsALeadingEmojiInFront(t *testing.T) {
+	cases := []struct{ title, branch, want string }{
+		{"fcs PDM", "autodev/pdm-1", "[autodev/pdm-1] fcs PDM"},
+		{"📋 fcs PDM", "autodev/pdm-1", "📋 [autodev/pdm-1] fcs PDM"},
+		{"📋fcs PDM", "autodev/pdm-1", "📋 [autodev/pdm-1] fcs PDM"},
+		{"🗺️ plan", "main", "🗺️ [main] plan"},
+		{"👩‍💻 dev", "main", "👩‍💻 [main] dev"},
+		{"📋 fcs PDM", "", "📋 fcs PDM"},
+		{"日本語の題", "main", "[main] 日本語の題"},
+	}
+	for _, c := range cases {
+		if got := rowLabel(c.title, c.branch); got != c.want {
+			t.Errorf("rowLabel(%q, %q) = %q, want %q", c.title, c.branch, got, c.want)
+		}
+	}
+}

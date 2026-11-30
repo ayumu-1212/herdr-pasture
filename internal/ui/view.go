@@ -97,10 +97,7 @@ func (m Model) View() string {
 					icon = st.Render(icon)
 				}
 			}
-			label := r.Title
-			if r.Branch != "" {
-				label = "[" + r.Branch + "] " + label
-			}
+			label := rowLabel(r.Title, r.Branch)
 			label = truncate(label, width-6)
 			if r.Focused {
 				label = focusedStyle.Render(label)
@@ -127,6 +124,45 @@ func (m Model) titleBar(width int) string {
 		return titleStyle.Render(appName) + dimStyle.Render(rest)
 	}
 	return titleStyle.Render(plain) // too narrow to keep both parts
+}
+
+// rowLabel puts the branch in brackets before the title. A title that opens
+// with an emoji keeps it in front ("📋 [branch] fcs PDM"), so workspaces marked
+// with one stay easy to pick out down the list.
+func rowLabel(title, branch string) string {
+	if branch == "" {
+		return title
+	}
+	mark, rest := leadingEmoji(title)
+	if mark == "" {
+		return "[" + branch + "] " + title
+	}
+	return mark + " [" + branch + "] " + strings.TrimLeft(rest, " ")
+}
+
+// leadingEmoji splits off an emoji at the start of s, with any variation
+// selector, skin tone or zero-width-joined parts that belong to it.
+func leadingEmoji(s string) (string, string) {
+	runes := []rune(s)
+	if len(runes) == 0 || !isEmoji(runes[0]) {
+		return "", s
+	}
+	i := 1
+	for i < len(runes) {
+		switch r := runes[i]; {
+		case r == 0xFE0F || (r >= 0x1F3FB && r <= 0x1F3FF):
+			i++
+		case r == 0x200D && i+1 < len(runes):
+			i += 2
+		default:
+			return string(runes[:i]), string(runes[i:])
+		}
+	}
+	return string(runes), ""
+}
+
+func isEmoji(r rune) bool {
+	return (r >= 0x1F000 && r <= 0x1FAFF) || (r >= 0x2600 && r <= 0x27BF) || (r >= 0x2B00 && r <= 0x2BFF)
 }
 
 // truncate cuts s to at most width display cells, appending "…" when cut.

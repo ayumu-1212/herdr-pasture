@@ -17,7 +17,10 @@ row to jump to that agent; click a group header to collapse it (the fold state i
 - `◐` working, `○` idle, `✓` done, `●` blocked, `?` unknown.
 - The focused agent's row is drawn in reverse video.
 - Worktrees are folded into their main repository and show their branch as
-  `[branch]` before the title.
+  `[branch]` before the title. An emoji at the start of the title stays in
+  front of the branch (`📋 [autodev/pdm-1] fcs PDM`), so a session you marked
+  with one — the title is the agent's session name, e.g. Claude Code's
+  `/rename` — still leads its row.
 - Panes without an agent are not listed individually, and neither are pasture's
   own panes.
 - A workspace with no agent running in it gets one `◦` row so it stays
